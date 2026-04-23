@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Bestie!</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600&display=swap');
+
+        :root {
+            --bg: #fefaf6;
+            --soft-pink: #f2dada;
+            --dusty-rose: #d6a6a6;
+            --text: #4a3f3f;
+            --accent: #c49a6c; /* Muted Gold */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Floating Bokeh Particles */
+        .bokeh {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #fffcf9 0%, #fefaf6 100%);
+        }
+
+        .dot {
+            position: absolute;
+            background: var(--soft-pink);
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Photo Frame */
+        .frame-container {
+            position: relative;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .main-frame {
+            width: 260px;
+            height: 340px;
+            border-radius: 130px 130px 20px 20px;
+            border: 8px solid #fff;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .frame-decoration {
+            position: absolute;
+            width: 280px;
+            height: 360px;
+            border: 1px dashed var(--dusty-rose);
+            border-radius: 140px 140px 30px 30px;
+            top: -10px;
+            left: -10px;
+            z-index: 1;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Text Content */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            opacity: 0;
+        }
+
+        .friend-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: var(--dusty-rose);
+            margin-bottom: 2rem;
+            opacity: 0;
+        }
+
+        /* Message Box */
+        .message-box {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(214, 166, 166, 0.2);
+            padding: 2rem;
+            border-radius: 24px;
+            line-height: 1.7;
+            font-size: 1.05rem;
+            color: var(--text);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .message-box p {
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Button */
+        .cta-button {
+            margin-top: 2.5rem;
+            background: var(--dusty-rose);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(214, 166, 166, 0.3);
+            opacity: 0;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(214, 166, 166, 0.4);
+        }
+
+        /* Music Note floating */
+        .music-note {
+            position: fixed;
+            font-size: 20px;
+            color: var(--soft-pink);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @media (max-width: 480px) {
+            .friend-name { font-size: 3rem; }
+            .main-frame { width: 220px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bokeh" id="bokeh"></div>
+
+    <div class="container">
+        <div class="frame-container" id="frame">
+            <div class="frame-decoration"></div>
+            <div class="main-frame">
+                <!-- GANTI URL FOTO TEMANMU DI SINI -->
+<a href="https://ibb.co.com/Y4rwCcwR"><img src="https://i.ibb.co.com/Y4rwCcwR/IMG-20260127-WA0008.jpg" alt="IMG-20260127-WA0008" border="0"></a>
+            </div>
+        </div>
+
+        <h1 id="h1">Cheers to you!</h1>
+        <div class="friend-name" id="name">chealsea</div>
+
+        <div class="message-box" id="msg">
+            <p>Selamat ulang tahun, <span class="highlight">chealsea</span> ✨</p>
+            <p>ciee nambahh +1 ga terasaa ya waktu tb² udah nambah umur +1 ajaa hahaha</p>
+            <p>Semoga di umur yang baru ini, bisa semakin kuat sama semua hal, makin bahagia, dan semua yang lagi diusahain dimudahin jalannya. semogaa apa yang kamu inginkan semuanya tercapai satu persatu</p>
+            <p class="highlight">Let's celebrate your day!</p>
+        </div>
+
+        <button class="cta-button" onclick="popOut()" id="btn">TAP UNTUK KEJUTAN</button>
+    </div>
+
+    <script>
+        // Create Bokeh Background
+        const bokehContainer = document.getElementById('bokeh');
+        for (let i = 0; i < 15; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            const size = Math.random() * 200 + 100;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            dot.style.left = Math.random() * 100 + '%';
+            dot.style.top = Math.random() * 100 + '%';
+            bokehContainer.appendChild(dot);
+            
+            gsap.to(dot, {
+                x: "random(-100, 100)",
+                y: "random(-100, 100)",
+                duration: "random(10, 20)",
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        }
+
+        // Entrance Animation
+        window.onload = () => {
+            const tl = gsap.timeline();
+            tl.to("#frame", { opacity: 1, scale: 1, duration: 1.2, ease: "back.out(1.2)" })
+              .to("#h1", { opacity: 1, y: -5, duration: 0.8 }, "-=0.5")
+              .to("#name", { opacity: 1, y: -5, duration: 0.8 }, "-=0.6")
+              .to("#msg", { opacity: 1, y: 0, duration: 1 }, "-=0.6")
+              .to("#btn", { opacity: 1, duration: 0.8 }, "-=0.4");
+        };
+
+        function popOut() {
+            // Confetti
+            const colors = ['#d6a6a6', '#f2dada', '#c49a6c', '#ffffff'];
+            
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+
+            // Music note animation
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const note = document.createElement('div');
+                    note.className = 'music-note';
+                    note.innerHTML = ['✨', '🌸', '🎂', '🎈', '💖'][Math.floor(Math.random() * 5)];
+                    note.style.left = Math.random() * 100 + 'vw';
+                    note.style.top = '100vh';
+                    document.body.appendChild(note);
+
+                    gsap.to(note, {
+                        y: -window.innerHeight - 100,
+                        x: "random(-100, 100)",
+                        rotation: "random(0, 360)",
+                        duration: 3,
+                        ease: "power1.out",
+                        onComplete: () => note.remove()
+                    });
+                }, i * 200);
+            }
+
+            const btn = document.getElementById('btn');
+            btn.innerHTML = "HBD ONCE AGAIN! 🥂";
+            btn.style.background = "#c49a6c";
+        }
+    </script>
+</body>
+</html>
